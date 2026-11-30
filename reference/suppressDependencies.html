@@ -102,6 +102,14 @@ HTML template.</p>
 <code>"jquery"</code> or <code>"bootstrap"</code>.</p></dd>
 
 </dl></div>
+    <div id="details">
+    <h2>Details</h2>
+    <p>For each name, <code>suppressDependencies()</code> adds a placeholder with version
+<code>9999</code> and no resources. <code><a href="resolveDependencies.html">resolveDependencies()</a></code> selects the highest version
+for each name, so the placeholder supersedes dependencies with lower
+versions. When dependencies share the highest version, resolution keeps
+the first one in input order.</p>
+    </div>
     <div id="see-also">
     <h2>See also</h2>
     <div class="dont-index"><p><code><a href="htmlTemplate.html">htmlTemplate()</a></code> for more information about using HTML
