@@ -112,7 +112,9 @@ export(withTags)
 import(digest)
 import(rlang)
 import(utils)
-importFrom(fastmap,fastmap)
-importFrom(fastmap,faststack)
+importFrom(fastmap,
+  fastmap,
+  faststack
+)
 importFrom(rlang,obj_address)
 useDynLib(htmltools, .registration = TRUE)

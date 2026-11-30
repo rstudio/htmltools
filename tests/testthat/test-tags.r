@@ -1106,20 +1106,26 @@ test_that("html render method", {
   expect_equal(tagFuncExt$children, obj$children)
   expect_snapshot(as.character(tagFuncExt))
 
+  fa <- htmlDependency(
+    "font-awesome", "4.5.0", c(href="shared/font-awesome"),
+    stylesheet = "css/font-awesome.min.css")
+  jqueryui <- htmlDependency(
+    "jqueryui", "1.11.4", c(href="shared/jqueryui"),
+    script = "jquery-ui.min.js")
   # Add a new html dependency
   newDep <- tagAddRenderHook(obj, function(x) {
-    fa <- htmlDependency(
-      "font-awesome", "4.5.0", c(href="shared/font-awesome"),
-      stylesheet = "css/font-awesome.min.css")
     attachDependencies(x, fa, append = TRUE)
   })
   # Also add a jqueryui html dependency
-  htmlDependencies(newDep) <- htmlDependency(
-    "jqueryui", "1.11.4", c(href="shared/jqueryui"),
-    script = "jquery-ui.min.js")
+  htmlDependencies(newDep) <- jqueryui
   expect_equal(newDep$name, "div")
   expect_length(htmlDependencies(newDep), 1)
-  expect_snapshot(renderTags(newDep))
+  # Compare dependencies directly rather than snapshotting their printed
+  # form: print.html_dependency() uses str(), whose output varies across R
+  # versions.
+  rendered <- renderTags(newDep)
+  expect_identical(rendered$dependencies, list(jqueryui, fa))
+  expect_identical(as.character(rendered$html), "<span>example</span>")
 
   # Ignore the original tag and return something completely new.
   newObj <- tagAddRenderHook(obj, function(x) {
