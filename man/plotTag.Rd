@@ -6,7 +6,7 @@
 \usage{
 plotTag(
   expr,
-  alt,
+  alt = NULL,
   device = defaultPngDevice(),
   width = 400,
   height = 400,
@@ -22,8 +22,11 @@ plotTag(
 that generates a plot when printed, like a ggplot2).}
 
 \item{alt}{A single-element character vector that contains a text description
-of the image. This is used by accessibility tools, such as screen readers
-for vision impaired users.}
+of the image for assistive technologies. When \code{NULL}, use the alt
+attribute from \code{attribs}, the text alt label of a visible ggplot2 result,
+or the fallback \code{"Plot object"}, in that order.
+Supply descriptive text for informative plots or \code{""} for decorative
+plots.}
 
 \item{device}{A graphics device function; by default, this will be either
 \code{\link[grDevices:png]{grDevices::png()}}, \code{\link[ragg:agg_png]{ragg::agg_png()}}, or \code{\link[Cairo:CairoPNG]{Cairo::CairoPNG()}}, depending on
