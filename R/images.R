@@ -102,8 +102,11 @@ capturePlot <- function(expr, filename = tempfile(fileext = ".png"),
 #' @param expr A plotting expression that generates a plot (or yields an object
 #'   that generates a plot when printed, like a ggplot2).
 #' @param alt A single-element character vector that contains a text description
-#'   of the image. This is used by accessibility tools, such as screen readers
-#'   for vision impaired users.
+#'   of the image for assistive technologies. When `NULL`, use the alt
+#'   attribute from `attribs`, the text alt label of a visible ggplot2 result,
+#'   or the fallback `"Plot object"`, in that order.
+#'   Supply descriptive text for informative plots or `""` for decorative
+#'   plots.
 #' @param device A graphics device function; by default, this will be either
 #'   [grDevices::png()], [ragg::agg_png()], or [Cairo::CairoPNG()], depending on
 #'   your system and configuration. See [defaultPngDevice()].
@@ -147,7 +150,7 @@ capturePlot <- function(expr, filename = tempfile(fileext = ".png"),
 #' }
 #'
 #' @export
-plotTag <- function(expr, alt, device = defaultPngDevice(), width = 400, height = 400,
+plotTag <- function(expr, alt = NULL, device = defaultPngDevice(), width = 400, height = 400,
   pixelratio = 2, mimeType = "image/png", deviceArgs = list(), attribs = list(),
   suppressSize = c("none", "x", "y", "xy")) {
 
@@ -156,7 +159,21 @@ plotTag <- function(expr, alt, device = defaultPngDevice(), width = 400, height 
     suppressSize <- c("x", "y")
   }
 
-  file <- rlang::eval_tidy(rlang::expr(capturePlot({{expr}},
+  expr <- rlang::enquo(expr)
+  plot_alt <- NULL
+  draw_plot <- function() {
+    result <- withVisible(rlang::eval_tidy(expr))
+    if (result$visible) {
+      if (inherits(result$value, "ggplot")) {
+        plot_alt <<- result$value$labels$alt
+      }
+      result$value
+    } else {
+      invisible(result$value)
+    }
+  }
+
+  file <- rlang::eval_tidy(rlang::expr(capturePlot(draw_plot(),
     device = device,
     width = width * pixelratio,
     height = height * pixelratio,
@@ -164,6 +181,10 @@ plotTag <- function(expr, alt, device = defaultPngDevice(), width = 400, height 
     !!!deviceArgs)))
 
   on.exit(unlink(file), add = TRUE)
+
+  if (is.null(alt) && !"alt" %in% tolower(names(attribs))) {
+    alt <- if (rlang::is_string(plot_alt)) plot_alt else "Plot object"
+  }
 
   browsable(tags$img(
     src = base64enc::dataURI(file = file, mime = mimeType),

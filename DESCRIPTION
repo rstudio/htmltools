@@ -30,6 +30,7 @@ Imports:
     utils
 Suggests:
     Cairo,
+    ggplot2 (>= 3.3.4),
     markdown,
     ragg,
     shiny,

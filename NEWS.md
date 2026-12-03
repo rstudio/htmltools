@@ -1,5 +1,8 @@
 # htmltools (development version)
 
+* `plotTag()` now uses text alt labels from ggplot2 when available and falls
+  back to `"Plot object"` when no alt text is supplied (#337).
+
 * Documented how `suppressDependencies()` uses a placeholder with version `9999`
   during dependency resolution (#353).
 
