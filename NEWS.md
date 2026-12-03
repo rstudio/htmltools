@@ -1,5 +1,7 @@
 # htmltools (development version)
 
+* `htmlTemplate()` now accepts CRLF line endings in R code blocks (#164).
+
 * Documented how `suppressDependencies()` uses a placeholder with version `9999`
   during dependency resolution (#353).
 
