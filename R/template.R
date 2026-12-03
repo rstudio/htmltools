@@ -49,7 +49,16 @@ htmlTemplate <- function(filename = NULL, ..., text_ = NULL, document_ = "auto")
     rep_len(c(FALSE, TRUE), length.out = length(pieces)),
     FUN = function(piece, isCode) {
       if (isCode) {
-        eval(parse(text = piece), env)
+        # Preserve quoted CRLF when parsing succeeds. A retry normalizes the
+        # whole code block to LF, including any CRLF inside strings.
+        expr <- tryCatch(parse(text = piece), error = function(e) {
+          normalized <- gsub("\r\n", "\n", piece, fixed = TRUE)
+          if (identical(piece, normalized)) {
+            stop(e)
+          }
+          parse(text = normalized)
+        })
+        eval(expr, env)
       } else {
         HTML(piece, .noWS = "outside")
       }
