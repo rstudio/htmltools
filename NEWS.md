@@ -1,5 +1,8 @@
 # htmltools (development version)
 
+* `tag()` now documents how to supply attributes and children in `varArgs`
+  and includes a custom element example (#431).
+
 * Documented how `suppressDependencies()` uses a placeholder with version `9999`
   during dependency resolution (#353).
 
