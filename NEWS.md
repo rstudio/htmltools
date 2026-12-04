@@ -1,5 +1,7 @@
 # htmltools (development version)
 
+* `isTag()` checks whether an object is an HTML tag (#389).
+
 * Documented how `suppressDependencies()` uses a placeholder with version `9999`
   during dependency resolution (#353).
 
