@@ -794,6 +794,25 @@ test_that("Low-level singleton manipulation methods", {
     )
 })
 
+test_that("tag functions are evaluated before collecting singletons", {
+  calls <- 0L
+  lazy <- tagFunction(function() {
+    calls <<- calls + 1L
+    singleton(div("once"))
+  })
+  tags <- tagList(lazy, lazy)
+
+  collected <- takeSingletons(tags)
+  expect_identical(calls, 2L)
+  expect_length(collected$singletons, 1L)
+  expect_identical(renderTags(collected$ui)$html, HTML("<div>once</div>"))
+
+  rendered <- renderTags(tags)
+  expect_identical(calls, 4L)
+  expect_identical(rendered$html, HTML("<div>once</div>"))
+  expect_identical(rendered$singletons, collected$singletons)
+})
+
 test_that("Indenting can be controlled/suppressed", {
   expect_identical(
     renderTags(tags$div("a", "b"))$html,
