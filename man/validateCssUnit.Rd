@@ -24,12 +24,13 @@ Single element numeric vectors are returned as a character vector with the
 number plus a suffix of \code{"px"}.
 
 Single element character vectors must be \code{"auto"}, \code{"fit-content"}
-or \code{"inherit"}, a number, or a length calculated by the \code{"calc"}
-CSS function. If the number has a suffix, it must be valid: \code{px},
+or \code{"inherit"}, a number, or a CSS expression using \code{calc()}, \code{min()},
+\code{max()}, or \code{clamp()}. If the number has a suffix, it must be valid: \code{px},
 \verb{\\\%}, \code{ch}, \code{em}, \code{rem}, \code{pt}, \verb{in}, \code{cm},
-\code{mm}, \code{ex}, \code{pc}, \code{vh}, \code{vw}, \code{vmin}, or
+\code{mm}, \code{ex}, \code{pc}, \code{vh}, \code{vw}, \code{vmin}, \code{fr}, or
 \code{vmax}.
 If the number has no suffix, the suffix \code{"px"} is appended.
+CSS keywords, expressions, and numbers with a unit can end in \code{!important}.
 
 Any other value will cause an error to be thrown.
 }

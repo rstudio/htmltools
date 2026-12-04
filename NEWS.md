@@ -1,5 +1,8 @@
 # htmltools (development version)
 
+* `validateCssUnit()` now accepts `!important`, the grid unit `fr`, and
+  the CSS functions `min()`, `max()`, and `clamp()` (#328).
+
 * Documented how `suppressDependencies()` uses a placeholder with version `9999`
   during dependency resolution (#353).
 

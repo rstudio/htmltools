@@ -898,6 +898,25 @@ test_that("cssList tests", {
   expect_identical(css(a=1, a=2), "a:1;a:2;")
 })
 
+test_that("validateCssUnit accepts CSS math functions, fractions, and priority", {
+  expect_identical(validateCssUnit("100% !important"), "100% !important")
+  expect_identical(validateCssUnit("10px! IMPORTANT"), "10px! IMPORTANT")
+  expect_identical(validateCssUnit("min(50vw, 32rem)"), "min(50vw, 32rem)")
+  expect_identical(validateCssUnit("max(10px, 1em)"), "max(10px, 1em)")
+  expect_identical(
+    validateCssUnit("clamp(10px, 2vw, 30px) !important"),
+    "clamp(10px, 2vw, 30px) !important"
+  )
+  expect_identical(validateCssUnit("1.5fr"), "1.5fr")
+  expect_identical(validateCssUnit("calc(100% - 2em)"), "calc(100% - 2em)")
+  expect_identical(validateCssUnit("400"), "400px")
+  expect_identical(validateCssUnit(400), "400px")
+  expect_error(validateCssUnit("!important"), "not a valid CSS unit")
+  expect_error(validateCssUnit("10px !unknown"), "not a valid CSS unit")
+  expect_error(validateCssUnit("10px !important extra"), "not a valid CSS unit")
+  expect_error(validateCssUnit("1.5unknown"), "not a valid CSS unit")
+})
+
 test_that("Non-tag objects can be coerced", {
 
   .GlobalEnv$as.tags.testcoerce1 <- function(x) {
