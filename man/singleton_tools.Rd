@@ -33,3 +33,7 @@ processed tag objects with any duplicate singleton objects removed) and
 Functions for manipulating \code{\link[=singleton]{singleton()}} objects in tag
 hierarchies. Intended for framework authors.
 }
+\details{
+\code{takeSingletons()} evaluates tag functions before collecting
+singletons.
+}
