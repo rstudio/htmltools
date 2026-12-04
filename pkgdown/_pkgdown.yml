@@ -56,8 +56,9 @@ reference:
   - '`browsable`'
   - '`withTags`'
 
-- title: Modify tags
+- title: Inspect and modify tags
   contents:
+  - '`isTag`'
   - '`tagAppendChild`'
   - '`tagAppendAttributes`'
 
