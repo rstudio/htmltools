@@ -1,5 +1,8 @@
 # htmltools (development version)
 
+* Singleton signatures now use `rlang::hash()` and htmltools no longer
+  depends on digest. The signatures change after upgrading htmltools (#437).
+
 * Documented how `suppressDependencies()` uses a placeholder with version `9999`
   during dependency resolution (#353).
 
