@@ -956,7 +956,6 @@ tagWrite <- function(tag, textWriter, indent=0, eol = "\n") {
 #'
 #' @export
 renderTags <- function(x, singletons = character(0), indent = 0) {
-  x <- tagify(x)
   # Do singleton and head processing before rendering
   singletonInfo <- takeSingletons(x, singletons)
   headInfo <- takeHeads(singletonInfo$ui)
@@ -1059,9 +1058,12 @@ surroundSingletons <- local({
 #' @return `takeSingletons` returns a list with the elements `ui` (the
 #'   processed tag objects with any duplicate singleton objects removed) and
 #'   `singletons` (the list of known singleton signatures).
+#' @details `takeSingletons()` evaluates tag functions before collecting
+#'   singletons.
 #' @rdname singleton_tools
 #' @export
 takeSingletons <- function(ui, singletons=character(0), desingleton=TRUE) {
+  ui <- tagify(ui)
   result <- rewriteTags(ui, function(uiObj) {
     if (is.singleton(uiObj)) {
       sig <- rlang::hash(uiObj)
