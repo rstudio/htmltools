@@ -23,7 +23,6 @@ Depends:
     R (>= 2.14.1)
 Imports:
     base64enc,
-    digest,
     fastmap (>= 1.1.0),
     grDevices,
     rlang (>= 1.0.0),
@@ -39,7 +38,7 @@ Enhances:
     knitr
 Config/Needs/check: knitr
 Config/Needs/website: rstudio/quillt, bench
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Collate:
