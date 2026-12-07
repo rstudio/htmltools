@@ -146,6 +146,18 @@ test_that("HTML escaping in tags", {
     '<div class="&lt;a&amp;b&gt;">text</div>')
 })
 
+test_that("HTML() uses factor labels", {
+  expect_identical(HTML(factor("one")), HTML("one"))
+  expect_identical(HTML(factor("one"), "two"), HTML("one two"))
+  expect_identical(HTML("one", factor("two")), HTML("one two"))
+
+  labels <- ordered(c("three", "two"), levels = c("two", "three"))
+  expect_identical(
+    HTML("one", labels, 4L, .noWS = "outside"),
+    HTML("one three two 4", .noWS = "outside")
+  )
+})
+
 
 test_that("Adding child tags", {
   tag_list <- list(tags$p("tag1"), tags$b("tag2"), tags$i("tag3"))

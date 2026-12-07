@@ -1168,7 +1168,17 @@ resolveFunctionalDependencies <- function(dependencies) {
 #'
 #' @export
 HTML <- function(text, ..., .noWS = NULL) {
-  htmlText <- c(text, as.character(dots_list(...)))
+  if (is.factor(text)) {
+    text <- as.character(text)
+  }
+  dots <- lapply(dots_list(...), function(value) {
+    if (is.factor(value)) {
+      paste8(as.character(value), collapse = " ")
+    } else {
+      value
+    }
+  })
+  htmlText <- c(text, as.character(dots))
   htmlText <- paste8(htmlText, collapse=" ")
   attr(htmlText, "html") <- TRUE
   attr(htmlText, "noWS") <- .noWS
