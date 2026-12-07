@@ -116,7 +116,9 @@ encountered should have the singleton attribute removed.</p></dd>
     <h2>Value</h2>
     <p><code>surroundSingletons</code> preprocesses a tag object by changing any
 singleton X into <code>&lt;!--SHINY.SINGLETON[sig]--&gt;X'&lt;!--/SHINY.SINGLETON[sig]--&gt;</code>
-where sig is the sha1 of X, and X' is X minus the singleton attribute.</p>
+where sig is the signature of X, and X' is X minus the singleton attribute.
+Use signatures within the same rendering session. They may change when
+htmltools or rlang is updated.</p>
 <p><code>takeSingletons</code> returns a list with the elements <code>ui</code> (the
 processed tag objects with any duplicate singleton objects removed) and
 <code>singletons</code> (the list of known singleton signatures).</p>
