@@ -18,6 +18,20 @@ test_that("print.html preserves dependencies for HTML()", {
   expect_true(any(grepl("http://example.com/test.js", result_contents)))
 })
 
+test_that("browsable HTML prints markup by default in non-interactive sessions", {
+  skip_if(interactive())
+  withr::local_options(list(viewer = function(...) stop("Unexpected viewer call")))
+
+  objects <- list(
+    browsable(p("example")),
+    browsable(tagList(p("example"))),
+    browsable(HTML("<p>example</p>"))
+  )
+  for (object in objects) {
+    expect_output(print(object), "<p>example</p>", fixed = TRUE)
+  }
+})
+
 test_that("CRLF is properly handled", {
   skip_if_not_installed("markdown")
   txt <- paste(c("x", "y", ""), collapse = "\r\n")
