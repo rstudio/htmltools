@@ -23,8 +23,8 @@ that the value is browsable.
 }
 \description{
 By default, HTML objects display their HTML markup at the console when
-printed. \code{browsable} can be used to make specific objects render as HTML
-by default when printed at the console.
+printed. \code{browsable} makes specific objects open in an HTML viewer when
+printed in an interactive session.
 }
 \details{
 You can override the default browsability of an HTML object by explicitly

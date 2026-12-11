@@ -5,17 +5,17 @@
 \alias{print.html}
 \title{Print method for HTML/tags}
 \usage{
-\method{print}{shiny.tag}(x, browse = is.browsable(x), ...)
+\method{print}{shiny.tag}(x, browse = interactive() && is.browsable(x), ...)
 
-\method{print}{html}(x, ..., browse = is.browsable(x))
+\method{print}{html}(x, ..., browse = interactive() && is.browsable(x))
 }
 \arguments{
 \item{x}{The value to print.}
 
 \item{browse}{If \code{TRUE}, the HTML will be rendered and displayed in a
 browser (or possibly another HTML viewer supplied by the environment via
-the \code{viewer} option). If \code{FALSE} then the HTML object's markup
-will be rendered at the console.}
+the \code{viewer} option). If \code{FALSE}, the markup is printed to the console.
+By default, only browsable objects in interactive sessions open a viewer.}
 
 \item{...}{Additional arguments passed to print.}
 }

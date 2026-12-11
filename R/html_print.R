@@ -1,8 +1,8 @@
 #' Make an HTML object browsable
 #'
 #' By default, HTML objects display their HTML markup at the console when
-#' printed. `browsable` can be used to make specific objects render as HTML
-#' by default when printed at the console.
+#' printed. `browsable` makes specific objects open in an HTML viewer when
+#' printed in an interactive session.
 #'
 #' You can override the default browsability of an HTML object by explicitly
 #' passing `browse = TRUE` (or `FALSE`) to the `print` function.

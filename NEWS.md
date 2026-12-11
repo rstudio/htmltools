@@ -1,5 +1,8 @@
 # htmltools (development version)
 
+* Browsable objects print markup by default in non-interactive sessions.
+  Pass `browse = TRUE` to `print()` to open a viewer explicitly (#116).
+
 * Singleton signatures now use `rlang::hash()` and htmltools no longer
   depends on digest. The signatures change after upgrading htmltools (#437).
 

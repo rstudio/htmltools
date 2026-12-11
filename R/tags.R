@@ -183,7 +183,7 @@ isTag <- function(x) {
 
 #' @rdname print.html
 #' @export
-print.shiny.tag <- function(x, browse = is.browsable(x), ...) {
+print.shiny.tag <- function(x, browse = interactive() && is.browsable(x), ...) {
   if (browse)
     html_print(x)
   else
@@ -233,12 +233,12 @@ as.character.shiny.tag.list <- as.character.shiny.tag
 #' @param x The value to print.
 #' @param browse If `TRUE`, the HTML will be rendered and displayed in a
 #'   browser (or possibly another HTML viewer supplied by the environment via
-#'   the `viewer` option). If `FALSE` then the HTML object's markup
-#'   will be rendered at the console.
+#'   the `viewer` option). If `FALSE`, the markup is printed to the console.
+#'   By default, only browsable objects in interactive sessions open a viewer.
 #' @param ... Additional arguments passed to print.
 #'
 #' @export
-print.html <- function(x, ..., browse = is.browsable(x)) {
+print.html <- function(x, ..., browse = interactive() && is.browsable(x)) {
   if (browse)
     html_print(x)
   else
