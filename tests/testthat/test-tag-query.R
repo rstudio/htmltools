@@ -207,6 +207,30 @@ test_that("tagQuery()$filter()", {
   expect_equal_tags(x$selectedTags(), tagListPrintAsList(span(4)))
 })
 
+test_that("tagQuery()$children() selects child tags around text", {
+  button <- tags$button(
+    "Before",
+    tags$i(class = "icon"),
+    tagList(span(class = "spacer"), "mylabel")
+  )
+  query <- tagQuery(button)
+
+  expect_equal_tags(
+    query$children()$selectedTags(),
+    tagListPrintAsList(tags$i(class = "icon"), span(class = "spacer"))
+  )
+  expect_equal_tags(
+    query$children(".spacer")$selectedTags(),
+    tagListPrintAsList(span(class = "spacer"))
+  )
+  expect_length(tagQuery(div("Only text"))$children()$selectedTags(), 0)
+
+  html <- renderTags(query$children(".spacer")$remove()$allTags())$html
+  expect_match(html, "Before", fixed = TRUE)
+  expect_match(html, "mylabel", fixed = TRUE)
+  expect_false(grepl("spacer", html, fixed = TRUE))
+})
+
 test_that("tagQuery()$children() & tagQuery()$parent()", {
   x <- tagQuery(
     div(class="outer",

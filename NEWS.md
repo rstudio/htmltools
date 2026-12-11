@@ -1,5 +1,8 @@
 # htmltools (development version)
 
+* `tagQuery()$children()` now selects child tags when the parent also contains
+  text (#440).
+
 * Singleton signatures now use `rlang::hash()` and htmltools no longer
   depends on digest. The signatures change after upgrading htmltools (#437).
 

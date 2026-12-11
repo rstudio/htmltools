@@ -56,9 +56,8 @@ selectors (or R functions).
 \itemize{
 \item \verb{$find(cssSelector)}: Get the descendants of
 each selected tag, filtered by a \code{cssSelector}.
-\item \verb{$children(cssSelector = NULL)}: Get the direct
-children of each selected tag, optionally filtered by a
-\code{cssSelector}.
+\item \verb{$children(cssSelector = NULL)}: Get the direct child tags of
+each selected tag, optionally filtered by a \code{cssSelector}.
 }
 }
 
