@@ -585,9 +585,8 @@ tagQuery_ <- function(
             tagQueryFindAll(selected_, cssSelector)
           )
         },
-        #' * `$children(cssSelector = NULL)`: Get the direct
-        #' children of each selected tag, optionally filtered by a
-        #' `cssSelector`.
+        #' * `$children(cssSelector = NULL)`: Get the direct child tags of
+        #' each selected tag, optionally filtered by a `cssSelector`.
         children = function(cssSelector = NULL) {
           newTagQuery(
             tagQueryFindChildren(selected_, cssSelector)
@@ -1360,7 +1359,9 @@ tagQueryFindChildren <- function(els, cssSelector = NULL) {
   pushFn <- pushFnWrapper(childrenStack, cssSelector)
   tagQueryWalk(els, function(el) {
     if (!isTagEnv(el)) return()
-    tagQueryWalk(el$children, pushFn)
+    tagQueryWalk(el$children, function(child) {
+      if (isTagEnv(child)) pushFn(child)
+    })
   })
   childrenStack$uniqueList()
 }
