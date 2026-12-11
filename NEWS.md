@@ -1,5 +1,7 @@
 # htmltools (development version)
 
+* `htmlTemplate()` now accepts CRLF line endings in R code blocks (#164).
+
 * Singleton signatures now use `rlang::hash()` and htmltools no longer
   depends on digest. The signatures change after upgrading htmltools (#437).
 

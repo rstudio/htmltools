@@ -28,6 +28,28 @@ test_that("Code blocks are evaluated and rendered correctly", {
   expect_identical(as.character(as.character(template)), "a\n11 b")
 })
 
+test_that("Code blocks accept CRLF line endings", {
+  text <- "before\r\n{{ x <- 1\r\nx + 2 }}\r\nafter"
+  path <- withr::local_tempfile(fileext = ".html")
+  writeBin(charToRaw(text), path)
+
+  expect_identical(as.character(htmlTemplate(path)), "before\r\n3\r\nafter")
+  expect_identical(as.character(htmlTemplate(text_ = text)), "before\r\n3\r\nafter")
+  expect_identical(
+    as.character(htmlTemplate(text_ = "{{ 'inside\r\nstring' }}")),
+    "inside\r\nstring"
+  )
+})
+
+test_that("Errors in template code are propagated after one evaluation", {
+  state <- new.env()
+  state$calls <- 0L
+  text <- "{{ state$calls <- state$calls + 1L; stop('template\r\nerror') }}"
+
+  expect_error(htmlTemplate(text_ = text, state = state), "template\r\nerror")
+  expect_identical(state$calls, 1L)
+})
+
 test_template <- function(){
   template <- htmlTemplate(test_path("template-document.html"), x = "")
   html <- renderDocument(template)
