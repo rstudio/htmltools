@@ -424,6 +424,9 @@ tagQueryAsTagErr <- function() {
 #' [`jQuery`](https://jquery.com/) inspired interface for querying and modifying
 #' [tag()] (and [tagList()]) objects.
 #'
+#' A backslash escapes a colon in a tag name, ID, or class. For example,
+#' use `"w\\:t"` in R to query a tag named `w:t`.
+#'
 #' @section Altered Tag structure:
 #'
 #' For performance reasons, the input tag structure to `tagQuery()` will be
