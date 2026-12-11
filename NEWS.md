@@ -3,6 +3,8 @@
 * Singleton signatures now use `rlang::hash()` and htmltools no longer
   depends on digest. The signatures change after upgrading htmltools (#437).
 
+* `tagQuery()` now accepts escaped colons in tag names, IDs, and classes (#356).
+
 * Documented how `suppressDependencies()` uses a placeholder with version `9999`
   during dependency resolution (#353).
 

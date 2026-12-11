@@ -27,6 +27,19 @@ test_that("safeListToEnv and safeEnvToList undo each other", {
 })
 
 
+test_that("tagQuery matches escaped colons in tag names", {
+  text <- tag("w:t", list(id = "a:b", class = "c:d", "test string"))
+  paragraph <- tag("w:p", list(tag("w:r", list(text)), span("other text")))
+
+  selectors <- c("w\\:t", "w\\:r > w\\:t#a\\:b.c\\:d")
+  for (selector in selectors) {
+    selected <- tagQuery(paragraph)$find(selector)$selectedTags()
+    expect_length(selected, 1L)
+    expect_identical(as.character(selected[[1L]]), as.character(text))
+  }
+})
+
+
 test_that("asTagEnv upgrades objects", {
 
   expect_error(asTagEnv(list()), "does not accept")
