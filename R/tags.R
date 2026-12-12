@@ -1879,13 +1879,13 @@ is.singleton <- function(x) {
 #' number plus a suffix of `"px"`.
 #'
 #' Single element character vectors must be `"auto"`, `"fit-content"`
-#' or `"inherit"`, a number, or a length calculated by the `"calc"`
-#' CSS function. If the number has a suffix, it must be valid: `px`,
+#' or `"inherit"`, a number, or a CSS expression using `calc()`, `min()`,
+#' `max()`, or `clamp()`. If the number has a suffix, it must be valid: `px`,
 #' `\%`, `ch`, `em`, `rem`, `pt`, `in`, `cm`,
-#' `mm`, `ex`, `pc`, `vh`, `vw`, `vmin`, or
+#' `mm`, `ex`, `pc`, `vh`, `vw`, `vmin`, `fr`, or
 #' `vmax`.
 #' If the number has no suffix, the suffix `"px"` is appended.
-#'
+#' CSS keywords, expressions, and numbers with a unit can end in `!important`.
 #'
 #' Any other value will cause an error to be thrown.
 #'
@@ -1909,11 +1909,14 @@ validateCssUnit <- function(x) {
   if (is.character(x) && nchar(x) > 0 && gsub("\\d*", "", x) == "")
     x <- as.numeric(x)
 
-  pattern <-
-    "^(auto|inherit|fit-content|calc\\(.*\\)|((\\.\\d+)|(\\d+(\\.\\d+)?))(%|in|cm|mm|ch|em|ex|rem|pt|pc|px|vh|vw|vmin|vmax))$"
+  pattern <- paste0(
+    "^(auto|inherit|fit-content|calc\\(.*\\)|(min|max|clamp)\\([^;{}]+\\)|",
+    "((\\.\\d+)|(\\d+(\\.\\d+)?))(%|in|cm|mm|ch|em|ex|rem|pt|pc|px|vh|vw|vmin|vmax|fr))",
+    "([[:space:]]*![[:space:]]*(?i:important)[[:space:]]*)?\\z"
+  )
 
   if (is.character(x) &&
-      !grepl(pattern, x)) {
+      !grepl(pattern, x, perl = TRUE)) {
     stop('"', x, '" is not a valid CSS unit (e.g., "100%", "400px", "auto")')
   } else if (is.numeric(x)) {
     x <- paste(x, "px", sep = "")
