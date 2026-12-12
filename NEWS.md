@@ -1,10 +1,13 @@
 # htmltools (development version)
 
-* `plotTag()` now uses text alt labels from ggplot2 when available and falls
-  back to `"Plot object"` when no alt text is supplied (#337).
+* Singleton signatures now use `rlang::hash()` and htmltools no longer
+  depends on digest. The signatures change after upgrading htmltools (#437).
 
 * Documented how `suppressDependencies()` uses a placeholder with version `9999`
   during dependency resolution (#353).
+
+* `plotTag()` now uses text alt labels from ggplot2 when available and falls
+  back to `"Plot object"` when no alt text is supplied (#337).
 
 * The `.noWS` documentation now lists `inside` for tags and correctly describes
   `outside` for `HTML()` (#303).
