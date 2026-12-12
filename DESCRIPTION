@@ -23,7 +23,6 @@ Depends:
     R (>= 2.14.1)
 Imports:
     base64enc,
-    digest,
     fastmap (>= 1.1.0),
     grDevices,
     rlang (>= 1.0.0),

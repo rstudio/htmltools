@@ -1022,17 +1022,19 @@ NULL
 #' @param ui Tag object or lists of tag objects. See [builder] topic.
 #' @return `surroundSingletons` preprocesses a tag object by changing any
 #'   singleton X into `<!--SHINY.SINGLETON[sig]-->X'<!--/SHINY.SINGLETON[sig]-->`
-#'   where sig is the sha1 of X, and X' is X minus the singleton attribute.
+#'   where sig is the signature of X, and X' is X minus the singleton attribute.
+#'   Use signatures within the same rendering session. They may change when
+#'   htmltools or rlang is updated.
 #' @rdname singleton_tools
 #' @export
 surroundSingletons <- local({
   # In the case of nested singletons, outer singletons are processed
   # before inner singletons (otherwise the processing of inner
-  # singletons would cause the sha1 of the outer singletons to be
+  # singletons would cause the signature of the outer singletons to be
   # different).
   surroundSingleton <- function(uiObj) {
     if (is.singleton(uiObj)) {
-      sig <- digest(uiObj, "sha1")
+      sig <- rlang::hash(uiObj)
       uiObj <- singleton(uiObj, FALSE)
       return(tagList(
         HTML(sprintf("<!--SHINY.SINGLETON[%s]-->", sig)),
@@ -1062,7 +1064,7 @@ surroundSingletons <- local({
 takeSingletons <- function(ui, singletons=character(0), desingleton=TRUE) {
   result <- rewriteTags(ui, function(uiObj) {
     if (is.singleton(uiObj)) {
-      sig <- digest(uiObj, "sha1")
+      sig <- rlang::hash(uiObj)
       if (sig %in% singletons)
         return(NULL)
       singletons <<- append(singletons, sig)
