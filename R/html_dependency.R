@@ -13,9 +13,12 @@
 #'   Details.
 #' @param meta Named list of meta tags to insert into document head
 #' @param script Script(s) to include within the document head (should be
-#'   specified relative to the `src` parameter).
+#'   specified relative to the `src` parameter). For an `href` source, wrap an
+#'   already encoded relative script URL in [I()] to preserve its query string
+#'   or fragment.
 #' @param stylesheet Stylesheet(s) to include within the document (should be
-#'   specified relative to the `src` parameter).
+#'   specified relative to the `src` parameter). Use `""` when `src[["href"]]`
+#'   is the complete stylesheet URL.
 #' @param head Arbitrary lines of HTML to insert into the document head
 #' @param attachment Attachment(s) to include within the document head. See
 #'   Details.
@@ -513,9 +516,13 @@ renderDependencies <- function(dependencies,
 
     # add stylesheets
     if (length(dep$stylesheet) > 0) {
+      href <- file.path(srcpath, encodeFunc(dep$stylesheet))
+      if (usableType == "href") {
+        href[dep$stylesheet == ""] <- href_path(dep)
+      }
       html <- c(html, paste(
         "<link href=\"",
-        htmlEscape(hrefFilter(file.path(srcpath, encodeFunc(dep$stylesheet)))),
+        htmlEscape(hrefFilter(href), attribute = TRUE),
         "\" rel=\"stylesheet\" />",
         sep = ""
       ))
@@ -523,7 +530,10 @@ renderDependencies <- function(dependencies,
 
     # add scripts
     if (length(dep$script) > 0) {
-      html <- c(html, renderScript(dep$script, srcpath, encodeFunc, hrefFilter))
+      html <- c(html, renderScript(
+        dep$script, srcpath, encodeFunc, hrefFilter,
+        hrefSource = usableType == "href"
+      ))
     }
 
     if (length(dep$attachment) > 0) {
@@ -547,7 +557,11 @@ renderDependencies <- function(dependencies,
 
 
 
-renderScript <- function(script, srcpath, encodeFunc, hrefFilter) {
+renderScript <- function(script, srcpath, encodeFunc, hrefFilter, hrefSource = FALSE) {
+  if (hrefSource && is.character(script) && inherits(script, "AsIs")) {
+    script <- lapply(script, I)
+  }
+
   # If the input is a named list, transform it to an unnamed list
   # whose only element is the input list
   if (anyNamed(script)) {
@@ -574,13 +588,19 @@ renderScript <- function(script, srcpath, encodeFunc, hrefFilter) {
 
   script <- vapply(
     script, function(x) {
-      x$src <- hrefFilter(file.path(srcpath, encodeFunc(x$src)))
+      src <- x$src
+      if (hrefSource && inherits(src, "AsIs")) {
+        src <- paste0(srcpath, "/", src)
+      } else {
+        src <- file.path(srcpath, encodeFunc(src))
+      }
+      x$src <- hrefFilter(src)
       paste0(
         "<script",
         paste0(
          " ",
          htmlEscape(names(x)),
-         ifelse(is.na(x), "", paste0('="', htmlEscape(x), '"')),
+         ifelse(is.na(x), "", paste0('="', htmlEscape(x, attribute = TRUE), '"')),
          collapse = ''
         ),
       "></script>",

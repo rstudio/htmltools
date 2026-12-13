@@ -11,6 +11,7 @@
 
 * `includeCSS()`, `includeHTML()`, `includeText()`, `includeMarkdown()`, and `includeScript()` now raise a clear error naming the missing file when `path` does not exist, instead of the vague "cannot open the connection" message from `readLines()`. (rstudio/shiny#1757)
 
+* HTML dependencies with an `href` source support query strings and fragments in encoded script paths wrapped in `I()`. An empty stylesheet path uses the complete `href` URL (#98).
 
 # htmltools 0.5.9
 

@@ -30,10 +30,13 @@ Details.}
 \item{meta}{Named list of meta tags to insert into document head}
 
 \item{script}{Script(s) to include within the document head (should be
-specified relative to the \code{src} parameter).}
+specified relative to the \code{src} parameter). For an \code{href} source, wrap an
+already encoded relative script URL in \code{\link[=I]{I()}} to preserve its query string
+or fragment.}
 
 \item{stylesheet}{Stylesheet(s) to include within the document (should be
-specified relative to the \code{src} parameter).}
+specified relative to the \code{src} parameter). Use \code{""} when \code{src[["href"]]}
+is the complete stylesheet URL.}
 
 \item{head}{Arbitrary lines of HTML to insert into the document head}
 

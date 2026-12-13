@@ -474,3 +474,63 @@ test_that("copyDependencyToDir() handles attributes", {
   expect_error(copyDependencyToDir(dep_with_missings, tmp_rmd))
 
 })
+
+test_that("An empty stylesheet path preserves the full href", {
+  hrefs <- c(
+    "https://example.org/fonts.css?family=Material+Icons&subset=latin",
+    "https://example.org/styles/"
+  )
+  for (href in hrefs) {
+    dep <- htmlDependency(
+      "fonts", "1.0", src = c(href = href), stylesheet = ""
+    )
+    expected <- paste0('<link href="', htmlEscape(href), '" rel="stylesheet" />')
+    expect_identical(as.character(renderDependencies(list(dep))), expected)
+  }
+})
+
+test_that("AsIs preserves encoded relative script URLs for href sources", {
+  src <- "https://example.org/assets"
+  path <- "MathJax.js?config=TeX-AMS-MML_HTMLorMML&menu=1"
+  dep <- htmlDependency(
+    "mathjax", "1.0", src = c(href = src), script = I(path)
+  )
+  expect_identical(
+    as.character(renderDependencies(list(dep))),
+    paste0('<script src="', src, '/MathJax.js?config=TeX-AMS-MML_HTMLorMML',
+           '&amp;menu=1"></script>')
+  )
+
+  dep$script <- I(c(path, "other.js?a=%20#fragment"))
+  expect_match(
+    renderDependencies(list(dep)),
+    paste0(src, "/other.js?a=%20#fragment"),
+    fixed = TRUE
+  )
+
+  dep$script <- path
+  expect_identical(
+    as.character(renderDependencies(list(dep))),
+    paste0('<script src="', src, '/', urlEncodePath(path), '"></script>')
+  )
+
+  dep$src <- list(file = tempdir())
+  dep$script <- I(path)
+  encoded <- as.character(renderDependencies(list(dep), "file"))
+  dep$script <- path
+  expect_identical(as.character(renderDependencies(list(dep), "file")), encoded)
+})
+
+test_that("AsIs script URLs still receive HTML attribute escaping", {
+  source <- "https://example.org/assets"
+  path <- 'script.js?label="A"&mode=1'
+  dep <- htmlDependency(
+    "labels", "1.0", src = c(href = source),
+    script = list(src = I(path), defer = NA)
+  )
+  expect_identical(
+    as.character(renderDependencies(list(dep))),
+    paste0('<script src="', source, '/script.js?label=&quot;A&quot;&amp;mode=1"',
+           ' defer></script>')
+  )
+})
