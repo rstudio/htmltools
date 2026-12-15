@@ -109,7 +109,6 @@ export(takeSingletons)
 export(urlEncodePath)
 export(validateCssUnit)
 export(withTags)
-import(digest)
 import(rlang)
 import(utils)
 importFrom(fastmap,

@@ -708,7 +708,7 @@ test_that("Head and singleton behavior", {
 
   expect_identical(result$html, HTML(""))
   expect_identical(result$head, HTML("  hello"))
-  expect_identical(result$singletons, "089cce0335cf2bae2bcb08cc753ba56f8e1ea8ed")
+  expect_identical(result$singletons, rlang::hash(singleton("hello")))
 
   # Ensure that "hello" actually behaves like a singleton
   result2 <- renderTags(tagList(
@@ -727,7 +727,7 @@ test_that("Head and singleton behavior", {
 
   # Ensure that singleton can be applied to lists, not just tags
   result4 <- renderTags(list(singleton(list("hello")), singleton(list("hello"))))
-  expect_identical(result4$singletons, "110d1f0ef6762db2c6863523a7c379a697b43ea3")
+  expect_identical(result4$singletons, rlang::hash(singleton(list("hello"))))
   expect_identical(result4$html, renderTags(HTML("hello"))$html)
 
   result5 <- renderTags(tagList(singleton(list(list("hello")))))
@@ -776,21 +776,20 @@ test_that("Low-level singleton manipulation methods", {
   expect_identical(result2$ui$children[[2]], NULL)
   expect_true(is.singleton(result2$ui$children[[1]]))
 
-  result3 <- surroundSingletons(tags$div(
-    singleton(tags$script("foo")),
-    singleton(tags$script("foo"))
-  ))
+  script <- singleton(tags$script("foo"))
+  sig <- takeSingletons(script)$singletons
+  result3 <- surroundSingletons(tags$div(script, script))
 
   expect_identical(
     renderTags(result3)$html,
-    HTML("<div>
-  <!--SHINY.SINGLETON[98eee9ba1f9e4ab3db75f33036bf91d4e214342b]-->
+    HTML(sprintf("<div>
+  <!--SHINY.SINGLETON[%1$s]-->
   <script>foo</script>
-  <!--/SHINY.SINGLETON[98eee9ba1f9e4ab3db75f33036bf91d4e214342b]-->
-  <!--SHINY.SINGLETON[98eee9ba1f9e4ab3db75f33036bf91d4e214342b]-->
+  <!--/SHINY.SINGLETON[%1$s]-->
+  <!--SHINY.SINGLETON[%1$s]-->
   <script>foo</script>
-  <!--/SHINY.SINGLETON[98eee9ba1f9e4ab3db75f33036bf91d4e214342b]-->
-</div>")
+  <!--/SHINY.SINGLETON[%1$s]-->
+</div>", sig))
     )
 })
 
@@ -908,7 +907,7 @@ test_that("Non-tag objects can be coerced", {
   # Make sure tag-coerceable objects are tagified
   result1 <- renderTags(structure(TRUE, class = "testcoerce1"))
   expect_identical(result1$html, HTML("hello"))
-  expect_identical(result1$singletons, "110d1f0ef6762db2c6863523a7c379a697b43ea3")
+  expect_identical(result1$singletons, rlang::hash(singleton(list("hello"))))
 
   # Make sure tag-coerceable objects are tagified before singleton handling
   # occurs, but that over-flattening doesn't happen
@@ -917,7 +916,7 @@ test_that("Non-tag objects can be coerced", {
     structure(TRUE, class = "testcoerce1")
   ))
   expect_identical(result2$html, HTML("hello"))
-  expect_identical(result2$singletons, "110d1f0ef6762db2c6863523a7c379a697b43ea3")
+  expect_identical(result2$singletons, result1$singletons)
 
 })
 

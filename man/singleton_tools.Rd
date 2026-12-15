@@ -23,7 +23,9 @@ encountered should have the singleton attribute removed.}
 \value{
 \code{surroundSingletons} preprocesses a tag object by changing any
 singleton X into \verb{<!--SHINY.SINGLETON[sig]-->X'<!--/SHINY.SINGLETON[sig]-->}
-where sig is the sha1 of X, and X' is X minus the singleton attribute.
+where sig is the signature of X, and X' is X minus the singleton attribute.
+Use signatures within the same rendering session. They may change when
+htmltools or rlang is updated.
 
 \code{takeSingletons} returns a list with the elements \code{ui} (the
 processed tag objects with any duplicate singleton objects removed) and
