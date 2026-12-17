@@ -1,5 +1,12 @@
 context("tags")
 
+test_that("isTag is exported and checks an object's tag class", {
+  expect_true(htmltools::isTag(div()))
+  expect_false(htmltools::isTag(tagList(div())))
+  expect_false(htmltools::isTag(HTML("<div></div>")))
+  expect_false(htmltools::isTag(NULL))
+})
+
 test_that("Basic tag writing works", {
   expect_equal(as.character(tagList("hi")), "hi")
   expect_equal(

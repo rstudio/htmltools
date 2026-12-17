@@ -177,6 +177,15 @@ isResolvedTag <- function(x) {
   inherits(x, "shiny.tag") && length(x$.renderHooks) == 0
 }
 
+#' Check whether an object is an HTML tag
+#'
+#' @param x An object to check.
+#' @return `TRUE` if `x` inherits from `shiny.tag`, otherwise `FALSE`.
+#' @seealso [tag()], [tagList()]
+#' @export
+#' @examples
+#' isTag(div())
+#' isTag(tagList(div()))
 isTag <- function(x) {
   inherits(x, "shiny.tag")
 }

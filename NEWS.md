@@ -1,5 +1,6 @@
 # htmltools (development version)
 
+* `isTag()` checks whether an object is an HTML tag (#389).
 * Singleton signatures now use `rlang::hash()` and htmltools no longer
   depends on digest. The signatures change after upgrading htmltools (#437).
 
