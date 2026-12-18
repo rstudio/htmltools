@@ -42,6 +42,11 @@ their \verb{$children} fields flattened to a single \code{list()} via \code{\lin
 \description{
 Modify the contents (aka children) of a \link{tag} object.
 }
+\details{
+These functions also accept objects that convert to tags via \code{\link[=as.tags]{as.tags()}}.
+Use \code{.cssSelector} to select which tags to modify when the object returns
+a tag list. The selector can match the converted root tags.
+}
 \examples{
 html <- div(a(), h1())
 tagAppendChild(html, span())

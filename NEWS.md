@@ -1,5 +1,8 @@
 # htmltools (development version)
 
+* Tag attribute, child, and fill helpers can modify objects that render as tags.
+  Use `.cssSelector` to select the target in a rendered tag list (#374).
+
 * Singleton signatures now use `rlang::hash()` and htmltools no longer
   depends on digest. The signatures change after upgrading htmltools (#437).
 

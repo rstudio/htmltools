@@ -4,8 +4,9 @@
 #' container, and that container has an opinionated height, then the item is
 #' allowed to grow and shrink to its container's size.
 #'
-#' @param x a [tag()] object. Can also be a valid [tagQuery()] input if
-#'   `.cssSelector` is specified.
+#' @param x A [tag()] object or an object that converts to tags via [as.tags()].
+#'   Use `.cssSelector` when conversion returns a tag list. With a selector,
+#'   `x` can also be a valid [tagQuery()] input.
 #' @param ... currently unused.
 #' @param item whether or not to treat `x` as a fill item.
 #' @param container whether or not to treat `x` as a fill container. Note, this
@@ -19,7 +20,7 @@
 #'   targeting particular (inner) tag(s) of interest. For more details on what
 #'   selector(s) are supported, see [tagAppendAttributes()].
 #'
-#' @returns The original tag object (`x`) with additional attributes (and a
+#' @returns The tag or tag list with additional attributes (and a
 #'   [htmlDependency()]).
 #'
 #' @export
@@ -52,13 +53,14 @@
 bindFillRole <- function(x, ..., item = FALSE, container = FALSE, overwrite = FALSE, .cssSelector = NULL) {
 
   check_dots_empty()
+  tag <- tagifyMutationInput(x)
 
   hasSelection <- FALSE
   query <- NULL
   if (!is.null(.cssSelector)) {
 
     try(silent = TRUE, {
-      query <- tagQuery(x)$find(.cssSelector)
+      query <- tagMutationQuery(x, .cssSelector, rendered = tag)
       hasSelection <- length(query$selectedTags()) > 0
     })
 
@@ -74,7 +76,7 @@ bindFillRole <- function(x, ..., item = FALSE, container = FALSE, overwrite = FA
     }
   }
 
-  if (!(inherits(x, "shiny.tag") || hasSelection)) {
+  if (!(isTag(tag) || hasSelection)) {
     rlang::warn(
       paste0(
         "`bindFillRole()` only works on htmltools::tag() objects (e.g., div(), p(), etc.), ",
@@ -85,31 +87,35 @@ bindFillRole <- function(x, ..., item = FALSE, container = FALSE, overwrite = FA
     return(x)
   }
 
-  x <- tagAppendAttributes(
-    x, .cssSelector = .cssSelector,
+  args <- list(
     class = if (item) "html-fill-item",
     class = if (container) "html-fill-container"
   )
 
+  if (is.null(query)) {
+    x <- tagAppendAttributes(tag, !!!args)
+  } else {
+    query$addAttrs(!!!args)
+    x <- query$allTags()
+  }
+
+  if (overwrite) {
+    query <- query %||% tagQuery(x)
+
+    # removeClass() removes all occurrences of a given class
+    if (!item) {
+      query <- query$removeClass("html-fill-item")
+    }
+    if (!container) {
+      query <- query$removeClass("html-fill-container")
+    }
+    x <- query$allTags()
+  }
+
   if (container || item) {
     x <- attachDependencies(x, fillDependencies(), append = TRUE)
   }
-
-  if (!overwrite) {
-    return(x)
-  }
-
-  query <- query %||% tagQuery(x)
-
-  # removeClass() removes all occurrences of a given class
-  if (!item) {
-    query <- query$removeClass("html-fill-item")
-  }
-  if (!container) {
-    query <- query$removeClass("html-fill-container")
-  }
-
-  query$allTags()
+  x
 }
 
 
