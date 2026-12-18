@@ -14,8 +14,9 @@ bindFillRole(
 )
 }
 \arguments{
-\item{x}{a \code{\link[=tag]{tag()}} object. Can also be a valid \code{\link[=tagQuery]{tagQuery()}} input if
-\code{.cssSelector} is specified.}
+\item{x}{A \code{\link[=tag]{tag()}} object or an object that converts to tags via \code{\link[=as.tags]{as.tags()}}.
+Use \code{.cssSelector} when conversion returns a tag list. With a selector,
+\code{x} can also be a valid \code{\link[=tagQuery]{tagQuery()}} input.}
 
 \item{...}{currently unused.}
 
@@ -35,7 +36,7 @@ targeting particular (inner) tag(s) of interest. For more details on what
 selector(s) are supported, see \code{\link[=tagAppendAttributes]{tagAppendAttributes()}}.}
 }
 \value{
-The original tag object (\code{x}) with additional attributes (and a
+The tag or tag list with additional attributes (and a
 \code{\link[=htmlDependency]{htmlDependency()}}).
 }
 \description{

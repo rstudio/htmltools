@@ -55,3 +55,18 @@ test_that("asFillContainer() and asFillItem()", {
     "cssSelector"
   )
 })
+test_that("bindFillRole can select tags in a rendered object", {
+  .GlobalEnv$as.tags.htmltools_test_fill <- function(x, ...) x$tags
+  on.exit(rm("as.tags.htmltools_test_fill", pos = .GlobalEnv), add = TRUE)
+
+  wrapped <- structure(list(tags = div()), class = "htmltools_test_fill")
+  expect_true(tagQuery(bindFillRole(wrapped, item = TRUE))$hasClass("html-fill-item"))
+
+  wrapped$tags <- tagList(div(id = "target", class = "html-fill-container"), span())
+  result <- bindFillRole(wrapped, item = TRUE, overwrite = TRUE, .cssSelector = "#target")
+  expect_identical(
+    renderTags(result)$html,
+    renderTags(tagList(div(id = "target", class = "html-fill-item"), span()))$html
+  )
+  expect_identical(findDependencies(result)[[1L]]$name, "htmltools-fill")
+})

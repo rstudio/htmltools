@@ -1135,6 +1135,53 @@ test_that("html render method", {
 })
 
 
+test_that("tagAppendAttributes can modify objects with an as.tags method", {
+  .GlobalEnv$as.tags.htmltools_test_wrapper <- function(x, ...) x$tags
+  on.exit(rm("as.tags.htmltools_test_wrapper", pos = .GlobalEnv), add = TRUE)
+
+  wrapped <- structure(list(tags = div(class = "original")), class = "htmltools_test_wrapper")
+  expect_equal_tags(
+    tagAppendAttributes(wrapped, class = "extra"),
+    div(class = "original", class = "extra")
+  )
+
+  wrapped$tags <- tagList(div(id = "target"), tags$script("initialize()"))
+  expect_error(tagAppendAttributes(wrapped, class = "extra"), "single HTML tag")
+  expect_equal_tags(
+    tagAppendAttributes(wrapped, class = "extra", .cssSelector = "#target"),
+    tagList(div(id = "target", class = "extra"), tags$script("initialize()"))
+  )
+})
+
+
+test_that("tag child modifiers can modify objects with an as.tags method", {
+  .GlobalEnv$as.tags.htmltools_test_children <- function(x, ...) x$tags
+  on.exit(rm("as.tags.htmltools_test_children", pos = .GlobalEnv), add = TRUE)
+
+  root <- div(id = "target", span("original"))
+  script <- tags$script("initialize()")
+  dep <- htmlDependency("kept", "1.0", src = c(href = "assets"), script = "kept.js")
+  wrapped <- structure(list(tags = root), class = "htmltools_test_children")
+  siblings <- wrapped
+  siblings$tags <- attachDependencies(tagList(root, script), dep)
+
+  modifiers <- list(
+    function(x, selector) tagAppendChild(x, em("child"), .cssSelector = selector),
+    function(x, selector) tagAppendChildren(x, em("child"), strong("second"), .cssSelector = selector),
+    function(x, selector) tagSetChildren(x, em("child"), .cssSelector = selector),
+    function(x, selector) tagInsertChildren(x, 0, em("child"), .cssSelector = selector)
+  )
+  for (modify in modifiers) {
+    expected <- modify(root, NULL)
+    expect_identical(modify(wrapped, NULL), expected)
+    expect_error(modify(siblings, NULL), "single HTML tag")
+    rendered <- renderTags(modify(siblings, "#target"))
+    expect_identical(rendered$html, renderTags(tagList(expected, script))$html)
+    expect_identical(rendered$dependencies, list(dep))
+  }
+})
+
+
 test_that(".cssSelector arg only applies changes to the selected elements", {
   html <-
     div(

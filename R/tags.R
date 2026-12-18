@@ -403,6 +403,10 @@ tagAddRenderHook <- function(tag, func, replace = FALSE) {
 #' Append (`tagAppendAttributes()`), check existence (`tagHasAttribute()`),
 #' and obtain the value (`tagGetAttribute()`) of HTML attribute(s).
 #'
+#' `tagAppendAttributes()` also accepts objects that convert to tags via
+#' [as.tags()]. Supply `.cssSelector` to select which tags to modify when the
+#' object returns a tag list. The selector can match the converted root tags.
+#'
 #' @export
 #' @param tag a [tag] object.
 #' @param ... Attributes to append as named argument-value pairs. A named
@@ -437,13 +441,13 @@ tagAppendAttributes <- function(tag, ..., .cssSelector = NULL) {
 
   if (!is.null(.cssSelector)) {
     return(
-      tagQuery(tag)$
-        find(.cssSelector)$
+      tagMutationQuery(tag, .cssSelector)$
         addAttrs(...)$
         allTags()
     )
   }
 
+  tag <- tagifySingleMutationInput(tag)
   newAttribs <- dropNullsOrEmpty(dots_list(...))
   if (any(!nzchar(names2(newAttribs)))) {
     stop(
@@ -453,6 +457,35 @@ tagAppendAttributes <- function(tag, ..., .cssSelector = NULL) {
   }
   tag$attribs <- c(tag$attribs, newAttribs)
   tag
+}
+
+tagifyMutationInput <- function(x) {
+  # Leave tag hooks and existing tag queries in their original form.
+  if (is.object(x) && !isTag(x) && !isTagList(x) && !isTagEnv(x) &&
+      !isTagQuery(x) && !is_tag_function(x)) {
+    return(tagify(x))
+  }
+  x
+}
+
+tagifySingleMutationInput <- function(tag) {
+  tag <- tagifyMutationInput(tag)
+  if (!isTag(tag) && !isTagEnv(tag)) {
+    stop(
+      "`tag` must render as a single HTML tag or use `.cssSelector` to select a tag.",
+      call. = FALSE
+    )
+  }
+  tag
+}
+
+tagMutationQuery <- function(tag, selector, rendered = tagifyMutationInput(tag)) {
+  if (identical(tag, rendered)) {
+    return(tagQuery(tag)$find(selector))
+  }
+
+  root <- asTagEnv(wrapWithPseudoRootTag(rendered))
+  tagQuery_(root, tagQueryFindAll(list(root), selector))
 }
 
 #' @rdname tagAppendAttributes
@@ -510,6 +543,10 @@ tagGetAttribute <- function(tag, attr) {
 #'
 #' Modify the contents (aka children) of a [tag] object.
 #'
+#' These functions also accept objects that convert to tags via [as.tags()].
+#' Use `.cssSelector` to select which tags to modify when the object returns
+#' a tag list. The selector can match the converted root tags.
+#'
 #' @inheritParams tagAppendAttributes
 #' @param child A child element to append to a parent tag.
 #' @export
@@ -535,6 +572,7 @@ tagAppendChild <- function(tag, child, .cssSelector = NULL) {
     )
   }
 
+  tag <- tagifySingleMutationInput(tag)
   tag$children[[length(tag$children)+1]] <- child
   tag
 }
@@ -551,13 +589,13 @@ tagAppendChildren <- function(tag, ..., .cssSelector = NULL, list = NULL) {
 
   if (!is.null(.cssSelector)) {
     return(
-      tagQuery(tag)$
-        find(.cssSelector)$
+      tagMutationQuery(tag, .cssSelector)$
         append(!!!children)$
         allTags()
     )
   }
 
+  tag <- tagifySingleMutationInput(tag)
   tag$children <- unname(c(tag$children, children))
   tag
 }
@@ -571,14 +609,14 @@ tagSetChildren <- function(tag, ..., .cssSelector = NULL, list = NULL) {
 
   if (!is.null(.cssSelector)) {
     return(
-      tagQuery(tag)$
-        find(.cssSelector)$
+      tagMutationQuery(tag, .cssSelector)$
         empty()$
         append(!!!children)$
         allTags()
     )
   }
 
+  tag <- tagifySingleMutationInput(tag)
   tag$children <- children
   tag
 }
@@ -593,8 +631,7 @@ tagInsertChildren <- function(tag, after, ..., .cssSelector = NULL, list = NULL)
 
   if (!is.null(.cssSelector)) {
     return(
-      tagQuery(tag)$
-        find(.cssSelector)$
+      tagMutationQuery(tag, .cssSelector)$
         each(function(x, i) {
           tagInsertChildren(x, after = after, !!!children)
         })$
@@ -602,6 +639,7 @@ tagInsertChildren <- function(tag, after, ..., .cssSelector = NULL, list = NULL)
     )
   }
 
+  tag <- tagifySingleMutationInput(tag)
   tag$children <- unname(append(tag$children, children, after))
   tag
 }

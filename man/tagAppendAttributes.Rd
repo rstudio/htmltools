@@ -38,6 +38,11 @@ their \verb{$children} fields flattened to a single \code{list()} via \code{\lin
 Append (\code{tagAppendAttributes()}), check existence (\code{tagHasAttribute()}),
 and obtain the value (\code{tagGetAttribute()}) of HTML attribute(s).
 }
+\details{
+\code{tagAppendAttributes()} also accepts objects that convert to tags via
+\code{\link[=as.tags]{as.tags()}}. Supply \code{.cssSelector} to select which tags to modify when the
+object returns a tag list. The selector can match the converted root tags.
+}
 \examples{
 html <- div(a())
 tagAppendAttributes(html, class = "foo")
