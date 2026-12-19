@@ -1,5 +1,9 @@
 # htmltools (development version)
 
+* `htmlDependency()` now includes examples showing dependencies from local
+  files, URL-based dependencies with script attributes, and package-bundled
+  dependencies created from a runtime wrapper (#362).
+
 * Singleton signatures now use `rlang::hash()` and htmltools no longer
   depends on digest. The signatures change after upgrading htmltools (#437).
 
