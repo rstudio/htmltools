@@ -708,7 +708,7 @@ test_that("Head and singleton behavior", {
 
   expect_identical(result$html, HTML(""))
   expect_identical(result$head, HTML("  hello"))
-  expect_identical(result$singletons, "089cce0335cf2bae2bcb08cc753ba56f8e1ea8ed")
+  expect_identical(result$singletons, rlang::hash(singleton("hello")))
 
   # Ensure that "hello" actually behaves like a singleton
   result2 <- renderTags(tagList(
@@ -727,7 +727,7 @@ test_that("Head and singleton behavior", {
 
   # Ensure that singleton can be applied to lists, not just tags
   result4 <- renderTags(list(singleton(list("hello")), singleton(list("hello"))))
-  expect_identical(result4$singletons, "110d1f0ef6762db2c6863523a7c379a697b43ea3")
+  expect_identical(result4$singletons, rlang::hash(singleton(list("hello"))))
   expect_identical(result4$html, renderTags(HTML("hello"))$html)
 
   result5 <- renderTags(tagList(singleton(list(list("hello")))))
@@ -776,21 +776,20 @@ test_that("Low-level singleton manipulation methods", {
   expect_identical(result2$ui$children[[2]], NULL)
   expect_true(is.singleton(result2$ui$children[[1]]))
 
-  result3 <- surroundSingletons(tags$div(
-    singleton(tags$script("foo")),
-    singleton(tags$script("foo"))
-  ))
+  script <- singleton(tags$script("foo"))
+  sig <- takeSingletons(script)$singletons
+  result3 <- surroundSingletons(tags$div(script, script))
 
   expect_identical(
     renderTags(result3)$html,
-    HTML("<div>
-  <!--SHINY.SINGLETON[98eee9ba1f9e4ab3db75f33036bf91d4e214342b]-->
+    HTML(sprintf("<div>
+  <!--SHINY.SINGLETON[%1$s]-->
   <script>foo</script>
-  <!--/SHINY.SINGLETON[98eee9ba1f9e4ab3db75f33036bf91d4e214342b]-->
-  <!--SHINY.SINGLETON[98eee9ba1f9e4ab3db75f33036bf91d4e214342b]-->
+  <!--/SHINY.SINGLETON[%1$s]-->
+  <!--SHINY.SINGLETON[%1$s]-->
   <script>foo</script>
-  <!--/SHINY.SINGLETON[98eee9ba1f9e4ab3db75f33036bf91d4e214342b]-->
-</div>")
+  <!--/SHINY.SINGLETON[%1$s]-->
+</div>", sig))
     )
 })
 
@@ -908,7 +907,7 @@ test_that("Non-tag objects can be coerced", {
   # Make sure tag-coerceable objects are tagified
   result1 <- renderTags(structure(TRUE, class = "testcoerce1"))
   expect_identical(result1$html, HTML("hello"))
-  expect_identical(result1$singletons, "110d1f0ef6762db2c6863523a7c379a697b43ea3")
+  expect_identical(result1$singletons, rlang::hash(singleton(list("hello"))))
 
   # Make sure tag-coerceable objects are tagified before singleton handling
   # occurs, but that over-flattening doesn't happen
@@ -917,7 +916,7 @@ test_that("Non-tag objects can be coerced", {
     structure(TRUE, class = "testcoerce1")
   ))
   expect_identical(result2$html, HTML("hello"))
-  expect_identical(result2$singletons, "110d1f0ef6762db2c6863523a7c379a697b43ea3")
+  expect_identical(result2$singletons, result1$singletons)
 
 })
 
@@ -1106,20 +1105,26 @@ test_that("html render method", {
   expect_equal(tagFuncExt$children, obj$children)
   expect_snapshot(as.character(tagFuncExt))
 
+  fa <- htmlDependency(
+    "font-awesome", "4.5.0", c(href="shared/font-awesome"),
+    stylesheet = "css/font-awesome.min.css")
+  jqueryui <- htmlDependency(
+    "jqueryui", "1.11.4", c(href="shared/jqueryui"),
+    script = "jquery-ui.min.js")
   # Add a new html dependency
   newDep <- tagAddRenderHook(obj, function(x) {
-    fa <- htmlDependency(
-      "font-awesome", "4.5.0", c(href="shared/font-awesome"),
-      stylesheet = "css/font-awesome.min.css")
     attachDependencies(x, fa, append = TRUE)
   })
   # Also add a jqueryui html dependency
-  htmlDependencies(newDep) <- htmlDependency(
-    "jqueryui", "1.11.4", c(href="shared/jqueryui"),
-    script = "jquery-ui.min.js")
+  htmlDependencies(newDep) <- jqueryui
   expect_equal(newDep$name, "div")
   expect_length(htmlDependencies(newDep), 1)
-  expect_snapshot(renderTags(newDep))
+  # Compare dependencies directly rather than snapshotting their printed
+  # form: print.html_dependency() uses str(), whose output varies across R
+  # versions.
+  rendered <- renderTags(newDep)
+  expect_identical(rendered$dependencies, list(jqueryui, fa))
+  expect_identical(as.character(rendered$html), "<span>example</span>")
 
   # Ignore the original tag and return something completely new.
   newObj <- tagAddRenderHook(obj, function(x) {

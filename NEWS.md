@@ -4,6 +4,12 @@
   files, URL-based dependencies with script attributes, and package-bundled
   dependencies created from a runtime wrapper (#362).
 
+* Singleton signatures now use `rlang::hash()` and htmltools no longer
+  depends on digest. The signatures change after upgrading htmltools (#437).
+
+* Documented how `suppressDependencies()` uses a placeholder with version `9999`
+  during dependency resolution (#353).
+
 * The `.noWS` documentation now lists `inside` for tags and correctly describes
   `outside` for `HTML()` (#303).
 
