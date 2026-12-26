@@ -36,23 +36,26 @@
 #'   `href` for URL. For example, a dependency that was both on disk and at
 #'   a URL might use `src = c(file=filepath, href=url)`.
 #'
-#'   `script` can be given as one of the following:
+#'   `script` and `stylesheet` can each be given as one of the following:
 #'   \itemize{
-#'   \item a character vector specifying various scripts to include relative to the
-#'     value of `src`.
-#'     Each is expanded into its own `<script>` tag
+#'   \item a character vector specifying various files to include relative to
+#'     the value of `src`.
+#'     Each is expanded into its own `<script>` or `<link>` tag
 #'   \item A named list with any of the following fields:
 #'   \itemize{
-#'     \item `src`,
+#'     \item `src` (for `script`) or `href` (for `stylesheet`),
 #'     \item `integrity`, &
 #'     \item `crossorigin`,
-#'     \item any other valid `<script>` attributes.
+#'     \item any other valid `<script>` or `<link>` attributes (such as `media`
+#'       or `rel` for `stylesheet`; `rel` defaults to `"stylesheet"` when
+#'       omitted).
 #'     }
 #'     allowing the use of SRI to ensure the integrity of packages downloaded from
 #'     remote servers.
-#'     Eg: `script = list(src = "min.js", integrity = "hash")`
-#'   \item An unnamed list, containing a combination of named list with the fields
-#'     mentioned previously, and strings.
+#'     Eg: `script = list(src = "min.js", integrity = "hash")` or
+#'     `stylesheet = list(href = "print.css", media = "print")`
+#'   \item An unnamed list, containing a combination of named lists with the
+#'     fields mentioned previously, and strings.
 #'     Eg:
 #'     \itemize{
 #'     \item `script = list(list(src = "min.js"), "util.js", list(src = "log.js"))`
@@ -513,12 +516,7 @@ renderDependencies <- function(dependencies,
 
     # add stylesheets
     if (length(dep$stylesheet) > 0) {
-      html <- c(html, paste(
-        "<link href=\"",
-        htmlEscape(hrefFilter(file.path(srcpath, encodeFunc(dep$stylesheet)))),
-        "\" rel=\"stylesheet\" />",
-        sep = ""
-      ))
+      html <- c(html, renderStylesheet(dep$stylesheet, srcpath, encodeFunc, hrefFilter))
     }
 
     # add scripts
@@ -547,24 +545,67 @@ renderDependencies <- function(dependencies,
 
 
 
+renderStylesheet <- function(stylesheet, srcpath, encodeFunc, hrefFilter) {
+  renderDepAsset(
+    stylesheet,
+    srcpath = srcpath,
+    encodeFunc = encodeFunc,
+    hrefFilter = hrefFilter,
+    path_attr = "href",
+    param_name = "stylesheet",
+    default_attrs = list(rel = "stylesheet"),
+    open_tag = "<link",
+    close_tag = " />"
+  )
+}
+
 renderScript <- function(script, srcpath, encodeFunc, hrefFilter) {
+  renderDepAsset(
+    script,
+    srcpath = srcpath,
+    encodeFunc = encodeFunc,
+    hrefFilter = hrefFilter,
+    path_attr = "src",
+    param_name = "script",
+    open_tag = "<script",
+    close_tag = "></script>"
+  )
+}
+
+renderDepAsset <- function(items, srcpath, encodeFunc, hrefFilter, path_attr,
+                           param_name, open_tag, close_tag,
+                           default_attrs = list()) {
+  if (is.character(items)) {
+    items <- unname(items)
+  }
+
   # If the input is a named list, transform it to an unnamed list
   # whose only element is the input list
-  if (anyNamed(script)) {
-    if (anyUnnamed(script)) stop("script inputs cannot mix named and unnamed")
-    script <- list(script)
+  if (anyNamed(items)) {
+    if (anyUnnamed(items)) {
+      stop(param_name, " inputs cannot mix named and unnamed")
+    }
+    items <- list(items)
   }
 
   # For each element, if it's a scalar string, transform it to a named
-  # list with one element, "src".
-  script <- lapply(script, function(item) {
+  # list with one element named by `path_attr`.
+  items <- lapply(items, function(item) {
     if (length(item) == 1 && is.character(item)) {
-      item = list(src = item)
+      item <- list(item)
+      names(item) <- path_attr
     }
 
-    if (length(names(item)) == 0) {
+    if (length(names(item)) == 0 || anyUnnamed(item)) {
       stop(
-        "Elements of script must be named lists, or scalar strings ",
+        "Elements of ", param_name, " must be named lists, or scalar strings ",
+        "I got ", deparse(item)
+      )
+    }
+
+    if (is.null(item[[path_attr]])) {
+      stop(
+        "Elements of ", param_name, " must include `", path_attr, "`; ",
         "I got ", deparse(item)
       )
     }
@@ -572,25 +613,29 @@ renderScript <- function(script, srcpath, encodeFunc, hrefFilter) {
     return(item)
   })
 
-  script <- vapply(
-    script, function(x) {
-      x$src <- hrefFilter(file.path(srcpath, encodeFunc(x$src)))
+  vapply(
+    items, function(x) {
+      x[[path_attr]] <- hrefFilter(file.path(srcpath, encodeFunc(x[[path_attr]])))
+      for (attr_name in names(default_attrs)) {
+        if (is.null(x[[attr_name]])) {
+          x[[attr_name]] <- default_attrs[[attr_name]]
+        }
+      }
+      x <- dropNullsOrEmpty(x)
       paste0(
-        "<script",
+        open_tag,
         paste0(
-         " ",
-         htmlEscape(names(x)),
-         ifelse(is.na(x), "", paste0('="', htmlEscape(x), '"')),
-         collapse = ''
+          " ",
+          htmlEscape(names(x)),
+          ifelse(is.na(x), "", paste0('="', htmlEscape(x, attribute = TRUE), '"')),
+          collapse = ""
         ),
-      "></script>",
-      collapse = ""
+        close_tag,
+        collapse = ""
       )
     },
     FUN.VALUE = character(1)
   )
-
-  return(script)
 }
 
 
