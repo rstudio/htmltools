@@ -474,3 +474,186 @@ test_that("copyDependencyToDir() handles attributes", {
   expect_error(copyDependencyToDir(dep_with_missings, tmp_rmd))
 
 })
+
+test_that("able to resolve HTML stylesheets supplied with & without attributes", {
+  src1 <- "https://cdn.com/libs/p1/0.1/"
+  src2 <- "https://cdn/libs/p2/0.2/"
+  deps <- list(
+    htmlDependency(
+      name = "p1",
+      version = "0.1",
+      src = list(href = src1),
+      stylesheet = list(
+        href = "p1.min.css",
+        media = "print",
+        integrity = "longhash",
+        crossorigin = "anonymous",
+        disabled = NA
+      )
+    ),
+    htmlDependency(
+      "p2", version = "0.2",
+      src = list(href = src2),
+      stylesheet = "p2.min.css"
+    )
+  )
+
+  expect1 <- paste(
+    '<link href="', src1, 'p1.min.css" ',
+    'media="print" ',
+    'integrity="longhash" ',
+    'crossorigin="anonymous" disabled ',
+    'rel="stylesheet" />',
+    sep = ""
+  )
+  expect2 <- paste(
+    '<link href="', src2, 'p2.min.css" rel="stylesheet" />',
+    sep = ""
+  )
+
+  expect <- paste(expect1, expect2, sep = "\n")
+  class(expect) <- c("html", "character")
+
+  actual <- renderDependencies(deps)
+  expect_equal(!!strsplit(actual, "\n"), !!strsplit(expect, "\n"))
+})
+
+test_that("can render stylesheets given as lists of nested lists + scalar strings", {
+  src <- "https://cdn.com/libs/p1/0.1"
+  nm <- "p1.css"
+  nm2 <- "p1-dark.css"
+
+  d1 <- htmlDependency(
+    "p1", "0.1", src = list(href = src),
+    stylesheet = list(href = nm)
+  )
+
+  deps1 <- list(
+    d1,
+    htmlDependency("p1", "0.2", src = list(href = src), stylesheet = nm),
+    htmlDependency("p1", "0.3", src = list(href = src), stylesheet = list(list(href = nm)))
+  )
+
+  expect_equal(renderDependencies(deps1), renderDependencies(list(d1, d1, d1)))
+
+  deps2 <- list(
+    htmlDependency(
+      "p1", "0.1", src = list(href = src),
+      stylesheet = list(
+        list(href = nm, media = "(prefers-color-scheme: light)", integrity = "hash", title = NULL),
+        list(href = nm2, rel = "alternate stylesheet", title = "dark"),
+        "extra.css"
+      )
+    )
+  )
+
+  expect <- paste(
+    '<link href="', file.path(src, nm), '" media="(prefers-color-scheme: light)" integrity="hash" rel="stylesheet" />\n',
+    '<link href="', file.path(src, nm2), '" rel="alternate stylesheet" title="dark" />\n',
+    '<link href="', file.path(src, "extra.css"), '" rel="stylesheet" />',
+    sep = ""
+  )
+  expect_equal(!!as.character(renderDependencies(deps2)), !!expect)
+
+  deps_named_vec <- list(
+    htmlDependency(
+      "p1", "0.1", src = list(href = src),
+      stylesheet = c(light = nm, dark = nm2)
+    )
+  )
+  expect_named_vec <- paste(
+    '<link href="', file.path(src, nm), '" rel="stylesheet" />\n',
+    '<link href="', file.path(src, nm2), '" rel="stylesheet" />',
+    sep = ""
+  )
+  expect_equal(!!as.character(renderDependencies(deps_named_vec)), !!expect_named_vec)
+})
+
+test_that("html escaping and validation in stylesheet rendering", {
+  src <- "https://cdn.com/libs/p1/0.1"
+  nm <- "p1.css"
+  funky_media <- 'screen and (min-width: "400px") <test>'
+
+  dep <- htmlDependency(
+    "p1", "0.1", src = list(href = src),
+    stylesheet = list(href = nm, media = funky_media)
+  )
+
+  expect <- paste(
+    '<link href="', file.path(src, nm), '"',
+    ' media="', htmlEscape(funky_media, attribute = TRUE), '"',
+    ' rel="stylesheet" />',
+    sep = ""
+  )
+  expect_equal(!!as.character(renderDependencies(list(dep))), !!expect)
+
+  expect_error(
+    renderDependencies(list(htmlDependency(
+      "p1", "0.1", src = list(href = src),
+      stylesheet = list(href = nm, "other.css")
+    ))),
+    "cannot mix named and unnamed"
+  )
+  expect_error(
+    renderDependencies(list(htmlDependency(
+      "p1", "0.1", src = list(href = src),
+      stylesheet = list(media = "print")
+    ))),
+    "must include `href`"
+  )
+  expect_error(
+    renderDependencies(list(htmlDependency(
+      "p1", "0.1", src = list(href = src),
+      stylesheet = list(list(nm))
+    ))),
+    "must be named lists, or scalar strings"
+  )
+})
+
+test_that("copyDependencyToDir() handles stylesheet attributes", {
+  tmp_dep <- tempfile("dep")
+  dir.create(tmp_dep)
+  on.exit(unlink(tmp_dep, recursive = TRUE))
+
+  writeLines("body { color: black; }", file.path(tmp_dep, "light.css"))
+  writeLines("body { color: white; }", file.path(tmp_dep, "dark.css"))
+
+  tmp_rmd <- tempfile("rmd_files")
+  dir.create(tmp_rmd)
+  on.exit(unlink(tmp_rmd, recursive = TRUE), add = TRUE)
+
+  dep_single <- htmlDependency(
+    name = "theme",
+    version = "1.0.0",
+    src = tmp_dep,
+    stylesheet = list(href = "dark.css", media = "(prefers-color-scheme: dark)"),
+    all_files = FALSE
+  )
+  copyDependencyToDir(dep_single, tmp_rmd)
+  expect_equal(dir(tmp_rmd, recursive = TRUE), "theme-1.0.0/dark.css")
+
+  dep_mixed <- htmlDependency(
+    name = "theme",
+    version = "1.0.0",
+    src = tmp_dep,
+    stylesheet = list(
+      "light.css",
+      list(href = "dark.css", media = "(prefers-color-scheme: dark)")
+    ),
+    all_files = FALSE
+  )
+  copyDependencyToDir(dep_mixed, tmp_rmd)
+  expect_equal(
+    sort(dir(tmp_rmd, recursive = TRUE)),
+    c("theme-1.0.0/dark.css", "theme-1.0.0/light.css")
+  )
+
+  dep_missing <- htmlDependency(
+    name = "theme",
+    version = "1.0.0",
+    src = tmp_dep,
+    stylesheet = list("light.css", list(href = "missing.css", media = "print")),
+    all_files = FALSE
+  )
+  expect_error(copyDependencyToDir(dep_missing, tmp_rmd))
+})

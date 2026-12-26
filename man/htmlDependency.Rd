@@ -66,23 +66,26 @@ the \code{src} character vector: \code{file} for filesystem directory,
 \code{href} for URL. For example, a dependency that was both on disk and at
 a URL might use \code{src = c(file=filepath, href=url)}.
 
-\code{script} can be given as one of the following:
+\code{script} and \code{stylesheet} can each be given as one of the following:
 \itemize{
-\item a character vector specifying various scripts to include relative to the
-value of \code{src}.
-Each is expanded into its own \verb{<script>} tag
+\item a character vector specifying various files to include relative to
+the value of \code{src}.
+Each is expanded into its own \verb{<script>} or \verb{<link>} tag
 \item A named list with any of the following fields:
 \itemize{
-\item \code{src},
+\item \code{src} (for \code{script}) or \code{href} (for \code{stylesheet}),
 \item \code{integrity}, &
 \item \code{crossorigin},
-\item any other valid \verb{<script>} attributes.
+\item any other valid \verb{<script>} or \verb{<link>} attributes (such as \code{media}
+or \code{rel} for \code{stylesheet}; \code{rel} defaults to \code{"stylesheet"} when
+omitted).
 }
 allowing the use of SRI to ensure the integrity of packages downloaded from
 remote servers.
-Eg: \code{script = list(src = "min.js", integrity = "hash")}
-\item An unnamed list, containing a combination of named list with the fields
-mentioned previously, and strings.
+Eg: \code{script = list(src = "min.js", integrity = "hash")} or
+\code{stylesheet = list(href = "print.css", media = "print")}
+\item An unnamed list, containing a combination of named lists with the
+fields mentioned previously, and strings.
 Eg:
 \itemize{
 \item \code{script = list(list(src = "min.js"), "util.js", list(src = "log.js"))}

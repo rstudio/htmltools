@@ -1,5 +1,9 @@
 # htmltools (development version)
 
+* `htmlDependency(stylesheet = )` now supports named lists and lists of named
+  lists/strings for setting `<link>` attributes such as `media`, `integrity`,
+  and `rel`, matching `htmlDependency(script = )` (#272).
+
 * Singleton signatures now use `rlang::hash()` and htmltools no longer
   depends on digest. The signatures change after upgrading htmltools (#437).
 
