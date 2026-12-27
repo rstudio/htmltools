@@ -19,7 +19,8 @@ underlying HTML tags may be extracted via \verb{$allTags()} or
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}\cr\cr \code{tagQuery()} provides a
 \href{https://jquery.com/}{\code{jQuery}} inspired interface for querying and modifying
 \code{\link[=tag]{tag()}} (and \code{\link[=tagList]{tagList()}}) objects.
-
+}
+\details{
 A backslash escapes a colon in a tag name, ID, or class. For example,
 use \code{"w\\\\:t"} in R to query a tag named \code{w:t}.
 }
