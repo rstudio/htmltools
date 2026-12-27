@@ -184,10 +184,28 @@ isTag <- function(x) {
 #' @rdname print.html
 #' @export
 print.shiny.tag <- function(x, browse = is.browsable(x), ...) {
-  if (browse)
+  if (browse) {
     html_print(x)
-  else
-    print(HTML(as.character(x)), ...)
+  } else {
+    rendered <- renderTags(x)
+    parts <- character()
+    if (any(nzchar(rendered$html))) {
+      parts <- c(parts, as.character(rendered$html))
+    }
+    if (any(nzchar(trimws(rendered$head)))) {
+      parts <- c(parts, paste8("<head>\n", rendered$head, "\n</head>", sep = ""))
+    }
+    if (length(rendered$dependencies) > 0) {
+      deps <- vapply(rendered$dependencies, function(dep) {
+        paste8(dep$name, dep$version)
+      }, character(1))
+      parts <- c(
+        parts,
+        paste8("<!-- html_dependencies: ", paste8(deps, collapse = ", "), " -->", sep = "")
+      )
+    }
+    print(HTML(paste8(parts, collapse = "\n")), ...)
+  }
   invisible(x)
 }
 

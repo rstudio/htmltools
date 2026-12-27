@@ -1012,6 +1012,89 @@ test_that("Printing tags works", {
     capture.output(print(tags$a(href = "#", "link"))),
     '<a href="#">link</a>'
   )
+
+  expect_identical(
+    capture.output(print(tagList())),
+    ""
+  )
+
+  expect_identical(
+    capture.output(print(div(tags$head(NULL), tags$head("   ")))),
+    "<div></div>"
+  )
+})
+
+test_that("Printing tags displays head content and html dependencies", {
+  dep_x <- htmlDependency("x", "1.0", src = c(href = "/x"))
+  dep_x2 <- htmlDependency("x", "2.0", src = c(href = "/x2"))
+  dep_y <- htmlDependency("y", "0.5", src = c(href = "/y"))
+
+  x <- div(tags$head(tags$style("aaa")), dep_x)
+  expect_identical(
+    capture.output(print(x)),
+    c(
+      "<div></div>",
+      "<head>",
+      "  <style>aaa</style>",
+      "</head>",
+      "<!-- html_dependencies: x 1.0 -->"
+    )
+  )
+  # as.character() and format() remain body-only HTML
+  expect_identical(as.character(x), "<div></div>")
+  expect_identical(format(x), "<div></div>")
+
+  # Head-only tag and standalone tags$head()
+  expect_identical(
+    capture.output(print(div(tags$head(tags$style("aaa"))))),
+    c(
+      "<div></div>",
+      "<head>",
+      "  <style>aaa</style>",
+      "</head>"
+    )
+  )
+  expect_identical(
+    capture.output(print(tags$head(tags$style("aaa")))),
+    c(
+      "<head>",
+      "  <style>aaa</style>",
+      "</head>"
+    )
+  )
+
+  # Dependencies via attachDependencies(), duplicate resolution, and tagList()
+  attached <- attachDependencies(div("hi"), list(dep_x, dep_x2, dep_y))
+  expect_identical(
+    capture.output(print(attached)),
+    c(
+      "<div>hi</div>",
+      "<!-- html_dependencies: x 2.0, y 0.5 -->"
+    )
+  )
+  expect_identical(
+    capture.output(print(tagList(dep_x))),
+    "<!-- html_dependencies: x 1.0 -->"
+  )
+
+  # tagFunction() is evaluated only once when printing
+  eval_count <- 0L
+  lazy <- div(tagFunction(function() {
+    eval_count <<- eval_count + 1L
+    tagList(tags$head(tags$meta(name = "k", content = "v")), dep_x)
+  }))
+  out <- capture.output(print(lazy))
+  expect_identical(eval_count, 1L)
+  expect_identical(
+    out,
+    c(
+      "<div></div>",
+      "<head>",
+      '  <meta name="k" content="v"/>',
+      "</head>",
+      "<!-- html_dependencies: x 1.0 -->"
+    )
+  )
 })
 
 test_that("htmlEscape will try to coerce inputs to characters", {

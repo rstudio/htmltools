@@ -1,5 +1,8 @@
 # htmltools (development version)
 
+* `print.shiny.tag()` (and `print.shiny.tag.list()`) now displays `<head>`
+  content and resolved `htmlDependency()` names and versions when present (#271).
+
 * Singleton signatures now use `rlang::hash()` and htmltools no longer
   depends on digest. The signatures change after upgrading htmltools (#437).
 
