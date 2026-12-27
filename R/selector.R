@@ -41,7 +41,8 @@ asSelector <- function(selector) {
   if (txt_detect(selector, "+", fixed = TRUE)) {
     stop("CSS selectors that contain `+` aren't (yet) implemented.", call. = FALSE)
   }
-  if (txt_detect(selector, ":", fixed = TRUE)) {
+  # An even number of preceding backslashes leaves the colon unescaped.
+  if (txt_detect(selector, "(^|[^\\\\])(\\\\\\\\)*:")) {
     stop(
       "Pseudo CSS selectors (e.g., `:first-child`, `:not()`, etc)",
       " aren't (yet) implemented.",
@@ -132,7 +133,8 @@ asSelector <- function(selector) {
     ##  `:` - a pseudo-class selector
     ##  `[` - an attribute selector
     ##  `#` - an id selector
-    valid_name_regex <- "[a-zA-Z_-][^.:[#]*"
+    ## Escaped colons are part of a name.
+    valid_name_regex <- "[a-zA-Z_-]([^.:[#]|\\\\:)*"
 
     ## From https://www.w3.org/TR/CSS2/selector.html#selector-syntax
     ## A simple selector is either a type selector (or universal selector)
@@ -149,17 +151,21 @@ asSelector <- function(selector) {
     element <- txt_match_first(selector, element_regex)
     if (!is.null(element)) {
       selector <- txt_remove(selector, element_regex)
+      element <- txt_replace_all(element, "\\:", ":", fixed = TRUE)
     }
 
     tmpId <- txt_match_first(selector, id_regex)
     if (!is.null(tmpId)) {
       id <- txt_remove(tmpId, "^#")
       selector <- txt_remove(selector, tmpId, fixed = TRUE)
+      id <- txt_replace_all(id, "\\:", ":", fixed = TRUE)
     }
 
     classes <- txt_remove(txt_match_all(selector, classes_regex), "^\\.")
     if (length(classes) == 0) {
       classes <- NULL
+    } else {
+      classes <- txt_replace_all(classes, "\\:", ":", fixed = TRUE)
     }
   }
 
@@ -196,6 +202,9 @@ asSelectorList <- function(selector) {
 
 #' @export
 format.htmltools.selector <- function(x, ...) {
+  escape_colons <- function(name) {
+    txt_replace_all(name, ":", "\\:", fixed = TRUE)
+  }
   paste0(
     c(
       if (x$traversal == SELECTOR_CHILD) "> ",
@@ -203,9 +212,9 @@ format.htmltools.selector <- function(x, ...) {
         "*"
       } else {
         paste0(c(
-          x$element,
-          if (!is.null(x$id)) paste0("#", x$id),
-          if (!is.null(x$classes)) paste0(".", x$classes)
+          escape_colons(x$element),
+          if (!is.null(x$id)) paste0("#", escape_colons(x$id)),
+          if (!is.null(x$classes)) paste0(".", escape_colons(x$classes))
         ))
       }
     ),

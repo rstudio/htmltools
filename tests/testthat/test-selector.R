@@ -25,6 +25,18 @@ test_that("error checks", {
 })
 
 
+test_that("selector distinguishes escaped colons from pseudo-classes", {
+  selector <- "w\\:t#id\\:one.class\\:two"
+  parsed <- asSelector(selector)
+  expect_identical(parsed$element, "w:t")
+  expect_identical(parsed$id, "id:one")
+  expect_identical(parsed$classes, "class:two")
+  expect_identical(format(parsed), selector)
+  expect_error(asSelector("w\\:t:first-child"), "Pseudo CSS selectors")
+  expect_error(asSelector("w\\\\:t"), "Pseudo CSS selectors")
+})
+
+
 test_that("selector parses string", {
   selector <- asSelector("h1#myId-value.class-name .child-class#child-id_value")
   expect_equal(
